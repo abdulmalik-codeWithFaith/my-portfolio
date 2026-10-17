@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
+  AnimatePresence,
   useInView,
   useMotionValue,
   useSpring,
@@ -41,6 +42,13 @@ import {
   X as CloseIcon,
   Database,
   Cloud,
+  Sun,
+  Moon,
+    Send,
+  AtSign,
+  Music2,
+  Instagram,
+  Youtube,
 } from "lucide-react";
 
 /* ==============================================================
@@ -94,6 +102,36 @@ function Eyebrow({ index, label }: { index: string; label: string }) {
 }
 
 /* ==============================================================
+   THEME TOGGLE — light is default, dark is saved in localStorage
+   ============================================================== */
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {}
+  };
+
+  return (
+    <button
+      onClick={toggle}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-line text-muted hover:text-text hover:border-line-strong transition-colors"
+    >
+      {dark ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
+  );
+}
+
+/* ==============================================================
    NAVIGATION
    ============================================================== */
 const NAV_LINKS = [
@@ -110,7 +148,8 @@ function Nav() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -123,7 +162,7 @@ function Nav() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div
           className={`flex items-center justify-between rounded-2xl px-4 sm:px-5 py-3 transition-all duration-300 ${
-            scrolled ? "glasss" : "border border-transparent"
+            scrolled || open ? "glass-nav" : "border border-transparent"
           }`}
         >
           <a href="#top" className="font-display font-semibold tracking-tight text-[15px]">
@@ -142,48 +181,56 @@ function Nav() {
             ))}
           </nav>
 
-          <a
-            href="#contact"
-            className="hidden md:inline-flex items-center gap-2 rounded-full bg-text px-4 py-2 text-sm font-medium text-bg hover:opacity-90 transition-opacity"
-          >
-            Let&apos;s talk
-          </a>
-
-          <button
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
-            className="md:hidden p-2 -mr-2 text-text"
-          >
-            {open ? <CloseIcon size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass mt-2 rounded-2xl px-5 py-4 flex flex-col gap-4"
-          >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="text-sm text-muted hover:text-text transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="hidden md:flex items-center gap-3">
+            <ThemeToggle />
             <a
               href="#contact"
-              onClick={() => setOpen(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-text px-4 py-2 text-sm font-medium text-bg"
+              className="inline-flex items-center gap-2 rounded-full bg-text px-4 py-2 text-sm font-medium text-bg hover:opacity-90 transition-opacity"
             >
               Let&apos;s talk
             </a>
-          </motion.div>
-        )}
+          </div>
+
+          <div className="md:hidden flex items-center gap-2 -mr-2">
+            <ThemeToggle />
+            <button
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((v) => !v)}
+              className="p-2 text-text"
+            >
+              {open ? <CloseIcon size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden glass-nav mt-2 rounded-2xl px-5 py-4 flex flex-col gap-4 overflow-hidden"
+            >
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="text-sm text-muted hover:text-text transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <a
+                href="#contact"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-text px-4 py-2 text-sm font-medium text-bg"
+              >
+                Let&apos;s talk
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );
@@ -226,67 +273,71 @@ const ORBIT_ICONS = [
 
 function DevCard() {
   return (
-    <div className="flex items-center justify-center h-[380px] sm:h-[440px]">
-      {/* Orbit rings */}
-      <div className="absolute rounded-full border border-line" style={{ width: 300, height: 300 }} />
-      <div className="absolute rounded-full border border-line" style={{ width: 410, height: 410 }} />
+    // Outer box clips anything that would spill past the screen edge
+    <div className="relative flex items-center justify-center w-full h-[330px] sm:h-[460px] overflow-hidden">
+      {/* Fixed-size stage, scaled down on small screens so the orbit always fits */}
+      <div className="relative flex items-center justify-center shrink-0 w-[450px] h-[450px] scale-[0.72] sm:scale-100 lg:scale-[0.85] xl:scale-100">
+        {/* Orbit rings */}
+        <div className="absolute rounded-full border border-line" style={{ width: 300, height: 300 }} />
+        <div className="absolute rounded-full border border-line" style={{ width: 410, height: 410 }} />
 
-      {/* Orbiting icons */}
-      {ORBIT_ICONS.map(({ Icon, r, dur, delay }, i) => (
-        <div
-          key={i}
-          className="absolute"
-          style={
-            {
-              animation: `orbit ${dur}s linear infinite`,
-              animationDelay: `${delay}s`,
-              "--r": `${r}px`,
-            } as React.CSSProperties
-          }
-        >
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl glass glow-cyan">
-            <Icon size={18} className="text-cyan" />
+        {/* Orbiting icons */}
+        {ORBIT_ICONS.map(({ Icon, r, dur, delay }, i) => (
+          <div
+            key={i}
+            className="absolute"
+            style={
+              {
+                animation: `orbit ${dur}s linear infinite`,
+                animationDelay: `${delay}s`,
+                "--r": `${r}px`,
+              } as React.CSSProperties
+            }
+          >
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl glass glow-cyan">
+              <Icon size={18} className="text-cyan" />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
 
-      {/* Center card */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="w-[240px] sm:w-[270px] gradient-border glow-violet rounded-2xl p-5 animate-float"
-      >
-        <div className="flex items-center gap-2 mb-4">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
-          <span className="w-2.5 h-2.5 rounded-full bg-amber/70" />
-          <span className="w-2.5 h-2.5 rounded-full bg-cyan/70" />
-          <span className="ml-auto font-mono text-[10px] text-muted-2">status.ts</span>
-        </div>
-        <div className="font-mono text-xs leading-relaxed space-y-1.5">
-          <p className="text-muted-2">// currently</p>
-          <p>
-            <span className="text-violet">const</span> <span className="text-text">dev</span> = {"{"}
-          </p>
-          <p className="pl-4 text-muted">
-            name: <span className="text-cyan">&quot;Abdulrosheed&quot;</span>,
-          </p>
-          <p className="pl-4 text-muted">
-            role: <span className="text-cyan">&quot;Fullstack + AI&quot;</span>,
-          </p>
-          <p className="pl-4 text-muted">
-            building: <span className="text-cyan">&quot;AmTechy&quot;</span>,
-          </p>
-          <p className="pl-4 text-muted">
-            shipping: <span className="text-cyan">&quot;Syntra AI&quot;</span>,
-          </p>
-          <p className="pl-4 text-muted">
-            status: <span className="text-cyan">&quot;open to work&quot;</span>
-            <span className="text-text animate-caret">|</span>
-          </p>
-          <p>{"}"}</p>
-        </div>
-      </motion.div>
+        {/* Center card */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="w-[240px] sm:w-[270px] gradient-border glow-violet rounded-2xl p-5 animate-float"
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber/70" />
+            <span className="w-2.5 h-2.5 rounded-full bg-cyan/70" />
+            <span className="ml-auto font-mono text-[10px] text-muted-2">status.ts</span>
+          </div>
+          <div className="font-mono text-xs leading-relaxed space-y-1.5">
+            <p className="text-muted-2">// currently</p>
+            <p>
+              <span className="text-violet">const</span> <span className="text-text">dev</span> = {"{"}
+            </p>
+            <p className="pl-4 text-muted">
+              name: <span className="text-cyan">&quot;Abdulrosheed&quot;</span>,
+            </p>
+            <p className="pl-4 text-muted">
+              role: <span className="text-cyan">&quot;Fullstack + AI&quot;</span>,
+            </p>
+            <p className="pl-4 text-muted">
+              building: <span className="text-cyan">&quot;AmTechy&quot;</span>,
+            </p>
+            <p className="pl-4 text-muted">
+              shipping: <span className="text-cyan">&quot;Syntra AI&quot;</span>,
+            </p>
+            <p className="pl-4 text-muted">
+              status: <span className="text-cyan">&quot;open to work&quot;</span>
+              <span className="text-text animate-caret">|</span>
+            </p>
+            <p>{"}"}</p>
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 }
@@ -294,8 +345,8 @@ function DevCard() {
 function Hero() {
   return (
     <section id="top" className="pt-36 pb-24 sm:pt-44 sm:pb-32">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
-        <motion.div initial="hidden" animate="show" variants={stagger}>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-center">
+        <motion.div className="min-w-0" initial="hidden" animate="show" variants={stagger}>
           <motion.div
             variants={fadeUp}
             className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 mb-7 font-mono text-xs text-cyan"
@@ -315,7 +366,7 @@ function Hero() {
           </motion.h1>
 
           <motion.p variants={fadeUp} className="mt-7 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
-            I&apos;m a Fullstack Developer, AI Engineer and Mobile App Developer who builds
+            I&apos;m a Fullstack Developer, AI Engineer, Web3 and Mobile App Developer who builds
             products that solve real problems not demos that just look good in a pitch deck.
             I&apos;ve shipped multiple AI-powered products, and I use AI every day to move faster
             while still writing clean, maintainable, scalable code. I believe AI should make
@@ -362,7 +413,7 @@ function Hero() {
    ============================================================== */
 const STATS = [
   { value: 4, suffix: "+", label: "Hackathon Wins", Icon: Trophy },
-  { value: 10, suffix: "+", label: "Developers Mentored", Icon: GraduationCap },
+  { value: 20, suffix: "+", label: "Developers Mentored", Icon: GraduationCap },
   { value: null, display: "Multiple", label: "AI Products Shipped", Icon: Bot },
   { value: null, display: "Several", label: "Companies Worked With", Icon: Building2 },
   { value: 100, suffix: "%", label: "Problem Solver", Icon: Target },
@@ -404,7 +455,13 @@ function Stats() {
           className="grid grid-cols-2 sm:grid-cols-5 gap-6"
         >
           {STATS.map((s, i) => (
-            <motion.div key={i} variants={fadeUp} className="text-center sm:text-left">
+            <motion.div
+              key={i}
+              variants={fadeUp}
+              className={`text-center sm:text-left ${
+                i === STATS.length - 1 ? "col-span-2 sm:col-span-1" : ""
+              }`}
+            >
               <s.Icon size={18} className="text-cyan mb-3 mx-auto sm:mx-0" />
               <div className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
                 {s.value !== null ? <Counter target={s.value} suffix={s.suffix ?? ""} /> : s.display}
@@ -427,14 +484,14 @@ const ABOUT_ROLES = [
   { label: "AI Product Builder", Icon: Bot },
   { label: "Fullstack Engineer", Icon: Code2 },
   { label: "Mobile Developer", Icon: Smartphone },
-  { label: "Mentor", Icon: GraduationCap },
+  { label: "Web3 DEeveloper", Icon: Code2 },
 ];
 
 function About() {
   return (
     <section id="about" className="py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 grid lg:grid-cols-[0.9fr_1.1fr] gap-14">
-        <Reveal>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-14">
+        <Reveal className="min-w-0">
           <Eyebrow index="01" label="About" />
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
             Software that earns its place in someone&apos;s day.
@@ -446,7 +503,7 @@ function About() {
             instead of hours.
           </p>
           <p className="mt-4 text-muted leading-relaxed">
-            I&apos;ve mentored more than 10 aspiring developers, teaching frontend development
+            I&apos;ve mentored more than 20 aspiring developers, teaching frontend development
             and guiding them through real-world projects rather than tutorials because that&apos;s
             how I learned best too. I&apos;m always picking up new tools, but I hold the fundamentals
             steady underneath them.
@@ -458,7 +515,7 @@ function About() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
           variants={stagger}
-          className="grid sm:grid-cols-2 gap-4"
+          className="grid sm:grid-cols-2 gap-4 min-w-0"
         >
           {ABOUT_ROLES.map(({ label, Icon }) => (
             <motion.div
@@ -485,7 +542,7 @@ const SKILL_GROUPS = [
   {
     title: "Frontend",
     Icon: Code2,
-    items: ["Next.js", "React", "TypeScript", "JavaScript", "HTML5", "CSS3", "Tailwind CSS", "Redux", "TanStack Query", "Vue.js"],
+    items: ["Next.js", "React", "TypeScript", "JavaScript", "HTML5", "CSS3", "Tailwind CSS", "Redux", "TanStack Query", "Vue.js", "Payment Integration"],
   },
   {
     title: "Backend",
@@ -493,9 +550,14 @@ const SKILL_GROUPS = [
     items: ["Node.js", "Express.js", "MongoDB", "Mongoose", "Prisma", "PostgreSQL", "Firebase Firestore", "Supabase", "REST APIs", "MERN Stack"],
   },
   {
+    title: "Web3",
+    Icon: Code2,
+    items: ["Wagmi", "view", "web3.js", "Wallet Integration", "Solidity", "Smart Contract", "Foundry", "DeFi","WebSocket"],
+  },
+  {
     title: "Mobile",
     Icon: Smartphone,
-    items: ["React Native", "Expo"],
+    items: ["React Native", "Flutter", "Expo", "Android", "IOS"],
   },
   {
     title: "AI",
@@ -505,7 +567,7 @@ const SKILL_GROUPS = [
   {
     title: "DevOps & Tools",
     Icon: Wrench,
-    items: ["Git", "GitHub", "Docker", "AWS", "Vercel", "CI/CD", "Figma", "Postman", "VS Code"],
+    items: ["Git", "GitHub", "Docker", "AWS", "Vercel", "CI/CD", "Figma", "Postman", "VS Code", "Cursor"],
   },
 ];
 
@@ -529,13 +591,13 @@ function Skills() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
           variants={stagger}
-          className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {SKILL_GROUPS.map((group) => (
             <motion.div
               key={group.title}
               variants={fadeUp}
-              className="gradient-border glass-hover rounded-2xl p-6"
+              className="gradient-border glass-hover rounded-2xl p-6 min-w-0"
             >
               <div className="flex items-center gap-2.5 mb-5">
                 <group.Icon size={17} className="text-cyan" />
@@ -566,12 +628,20 @@ const EXPERIENCE = [
   {
     role: "Founder",
     org: "AmTechy",
-    points: ["Building technology solutions", "Teaching developers", "Community building", "Mentoring"],
+    points: [
+      "Built an AI-powered learning platform that helps people find their tech career path",
+      "Guides learners with AI or real tutors, from beginner to professional, through personalized learning paths",
+      "Teaching developers and mentoring through hands-on projects",
+      "Community building",
+    ],
   },
   {
     role: "Founder",
     org: "Syntra AI",
-    points: ["Built AI-powered software products focused on improving productivity through intelligent automation."],
+    points: [
+      "Built an AI meeting assistant that joins meetings and understands every conversation",
+      "Automatically turns discussions into tasks, decisions, and actionable reports so nothing is lost after the call",
+    ],
   },
   {
     role: "Fullstack Developer",
@@ -589,7 +659,7 @@ const EXPERIENCE = [
     points: ["Worked on AI-powered customer engagement software", "Built frontend interfaces for AI agents that automate customer conversations through WhatsApp and websites"],
   },
   {
-    role: "Frontend Developer Intership",
+    role: "Frontend Developer Internship",
     org: "Mieuve",
     points: ["Worked on frontend applications for a UK-based travel platform", "Built responsive user interfaces", "Collaborated with designers and backend developers"],
   },
@@ -606,7 +676,8 @@ function Experience() {
           </h2>
         </Reveal>
 
-        <div className="mt-14">
+        {/* relative so the vertical line is positioned against this block */}
+        <div className="relative mt-14">
           <div className="absolute left-[15px] sm:left-[19px] top-2 bottom-2 w-px bg-line" />
           <motion.div
             initial="hidden"
@@ -660,7 +731,7 @@ const PROJECTS = [
     name: "Syntra AI",
     tagline: "AI Meeting Assistant",
     description: "Joins meetings, captures the conversation, and turns it into clean summaries and action items so nothing important gets lost after the call ends.",
-    tech: ["Next.js", "Typesctipt", "Firebase", "Cloud"],
+    tech: ["Next.js", "TypeScript", "Firebase", "Cloud"],
     code: "https://github.com/abdulmalik-codeWithFaith/Syntra-AI",
     live: "https://syntraai.name.ng"
   },
@@ -668,7 +739,7 @@ const PROJECTS = [
     name: "AmTechy",
     tagline: "Tech Education Platform",
     description: "A modern learning platform focused on teaching software development through hands-on projects, mentorship, and real-world industry experience.",
-    tech: ["Next.js", "Claude", "Firestore", "Typescript"],
+    tech: ["Next.js", "Claude", "Firestore", "TypeScript"],
     code: "https://github.com/abdulmalik-codeWithFaith/AmTechy",
     live: "https://amtechy.name.ng"
   },
@@ -692,7 +763,7 @@ const PROJECTS = [
     name: "LearnForge AI",
     tagline: "AI Learning Platform",
     description: "An interactive learning platform that combines structured courses, coding challenges, and AI-powered assistance to help learners build practical software development skills.",
-    tech: ["Nextjs", "Prism", "PostgreSQL", "Open AI"],
+    tech: ["Next.js", "Prisma", "PostgreSQL", "OpenAI"],
     code: "https://github.com/abdulmalik-codeWithFaith/LearnForge-AI",
     live: "https://learn-forge-ai-woad.vercel.app"
   },
@@ -700,7 +771,7 @@ const PROJECTS = [
     name: "EventFlow",
     tagline: "Event Services Platform",
     description: "A fullstack platform built for an event solutions company, showcasing event websites, branding, content creation, and digital services with a modern, responsive user experience.",
-    tech: ["React", "Firestore", "Typescript", "Resend"],
+    tech: ["React", "Firestore", "TypeScript", "Resend"],
     code: "",
     live: "https://www.eventflowafrica.com"
   },
@@ -710,7 +781,7 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[number] }) {
   return (
     <motion.div
       variants={fadeUp}
-      className="groups gradient-border glass-hover rounded-2xl p-6 flex flex-col"
+      className="group gradient-border glass-hover rounded-2xl p-6 flex flex-col min-w-0"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="w-11 h-11 rounded-xl bg-surface-2 flex items-center justify-center">
@@ -728,17 +799,21 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[number] }) {
           </span>
         ))}
       </div>
-      <div className="mt-6 flex items-center gap-3">
-        <a
-          href={project.code}
-          target="_blank"
-          className="inline-flex items-center gap-1.5 text-xs font-medium rounded-full border border-line px-3.5 py-2 hover:border-line-strong transition-colors"
-        >
-          <Github size={13} /> Code
-        </a>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {project.code && (
+          <a
+            href={project.code}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium rounded-full border border-line px-3.5 py-2 hover:border-line-strong transition-colors"
+          >
+            <Github size={13} /> Code
+          </a>
+        )}
         <a
           href={project.live}
           target="_blank"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-xs font-medium rounded-full bg-text text-bg px-3.5 py-2 hover:opacity-90 transition-opacity"
         >
           <ExternalLink size={13} /> Live Demo
@@ -764,7 +839,7 @@ function Projects() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
           variants={stagger}
-          className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {PROJECTS.map((project) => (
             <ProjectCard key={project.name} project={project} />
@@ -779,12 +854,12 @@ function Projects() {
    ACHIEVEMENTS
    ============================================================== */
 const ACHIEVEMENTS = [
-  { emoji: "🏆", label: "Won 4+ Hackathons" },
-  { emoji: "🚀", label: "Shipped Multiple AI Products" },
-  { emoji: "👨‍🏫", label: "Mentored 10+ Developers" },
-  { emoji: "💻", label: "Worked Across Multiple Companies" },
-  { emoji: "📱", label: "Fullstack & Mobile Developer" },
-  { emoji: "🤖", label: "AI Product Builder" },
+  { Icon: Trophy, label: "Won 4+ Hackathons" },
+  { Icon: Rocket, label: "Shipped Multiple AI Products" },
+  { Icon: GraduationCap, label: "Mentored 20+ Developers" },
+  { Icon: Building2, label: "Worked Across Multiple Companies" },
+  { Icon: Smartphone, label: "Fullstack & Mobile Developer" },
+  { Icon: Bot, label: "AI Product Builder" },
 ];
 
 function Achievements() {
@@ -803,7 +878,7 @@ function Achievements() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
           variants={stagger}
-          className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {ACHIEVEMENTS.map((a) => (
             <motion.div
@@ -811,7 +886,9 @@ function Achievements() {
               variants={fadeUp}
               className="glass glass-hover rounded-2xl p-6 flex items-center gap-4"
             >
-              <span className="text-2xl">{a.emoji}</span>
+              <div className="w-10 h-10 rounded-xl bg-surface-2 flex items-center justify-center shrink-0">
+                <a.Icon size={18} className="text-violet" />
+              </div>
               <span className="text-sm font-medium">{a.label}</span>
             </motion.div>
           ))}
@@ -850,7 +927,7 @@ function WhyWorkWithMe() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
           variants={stagger}
-          className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {WHY.map(({ title, desc, Icon }) => (
             <motion.div key={title} variants={fadeUp} className="gradient-border glass-hover rounded-2xl p-6">
@@ -868,7 +945,7 @@ function WhyWorkWithMe() {
 }
 
 /* ==============================================================
-   TESTIMONIALS (placeholder)
+   TESTIMONIALS
    ============================================================== */
 const TESTIMONIALS = [
   {
@@ -904,7 +981,7 @@ function Testimonials() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
           variants={stagger}
-          className="mt-12 grid sm:grid-cols-3 gap-5"
+          className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-5"
         >
           {TESTIMONIALS.map((t, i) => (
             <motion.div key={i} variants={fadeUp} className="glass glass-hover rounded-2xl p-6 flex flex-col">
@@ -927,10 +1004,14 @@ function Testimonials() {
    ============================================================== */
 const CONTACT_LINKS = [
   { label: "Email", href: "mailto:abdmalikabdrosheed@gmail.com", Icon: Mail },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/abdulmalik-abdulrosheed-35780541b?utm_source=share_via&utm_content=profile&utm_medium=member_android", Icon: Linkedin },
   { label: "GitHub", href: "https://github.com/abdulmalik-codeWithFaith", Icon: Github },
-  { label: "X", href: "https://x.com/broskiprop94216", Icon: Twitter },
-  // { label: "WhatsApp", href: "09076956531", Icon: MessageCircle },
+  { label: "X", href: "https://x.com/codewithfaith01", Icon: Twitter },
+  { label: "Telegram", href: "https://t.me/codeWithFaith001", Icon: Send },
+  { label: "Threads", href: "https://www.threads.com/@codewithfaith001", Icon: AtSign },
+  { label: "Devpost", href: "https://devpost.com/codeWithFaith001", Icon: Trophy },
+  { label: "TikTok", href: "https://www.tiktok.com/@codewithfaith001", Icon: Music2 },
+  { label: "Instagram", href: "https://www.instagram.com/codewithfaith001", Icon: Instagram },
+  { label: "YouTube", href: "https://www.youtube.com/@codewithfaith001", Icon: Youtube },
 ];
 
 function Contact() {
@@ -959,17 +1040,20 @@ function Contact() {
           variants={stagger}
           className="mt-10 flex flex-wrap items-center justify-center gap-3"
         >
-          {CONTACT_LINKS.map(({ label, href, Icon }) => (
-            <motion.a
-              key={label}
-              href={href}
-              variants={fadeUp}
-              className="inline-flex items-center gap-2 rounded-full glass px-5 py-3 text-sm font-medium hover:border-line-strong hover:scale-[1.04] active:scale-[0.98] transition-all"
-            >
-              <Icon size={16} className="text-cyan" />
-              {label}
-            </motion.a>
-          ))}
+          {CONTACT_LINKS.filter((l) => l.href).map(({ label, href, Icon }) => (
+  <motion.a
+    key={label}
+    href={href}
+    {...(href.startsWith("http")
+      ? { target: "_blank", rel: "noopener noreferrer" }
+      : {})}
+    variants={fadeUp}
+    className="inline-flex items-center gap-2 rounded-full glass px-4 py-2.5 sm:px-5 sm:py-3 text-sm font-medium hover:border-line-strong hover:scale-[1.04] active:scale-[0.98] transition-all"
+  >
+    <Icon size={16} className="text-cyan" />
+    {label}
+  </motion.a>
+))}
         </motion.div>
       </div>
     </section>

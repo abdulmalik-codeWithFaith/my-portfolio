@@ -1,43 +1,103 @@
 @import "tailwindcss";
 
+/* lets Tailwind's dark: variant follow the .dark class */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+}
 
-  --color-bg: #06070b;
-  --color-surface: #0b0e16;
-  --color-surface-2: #10131e;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-line-strong: rgba(255, 255, 255, 0.14);
-  --color-text: #f2f3f7;
-  --color-muted: #96a0b5;
-  --color-muted-2: #626c80;
-  --color-violet: #7c6cf6;
-  --color-cyan: #26d3ee;
-  --color-amber: #f2a93c;
+/* Map Tailwind color tokens to CSS variables so they switch per theme */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-violet: var(--violet);
+  --color-cyan: var(--cyan);
+  --color-amber: var(--amber);
+}
+
+/* LIGHT (default) */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f7fb;
+  --surface-2: #eceef5;
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.2);
+  --text: #0b1020;
+  --muted: #4b556b;
+  --muted-2: #7a849a;
+  --violet: #6a5af0;
+  --cyan: #0891b2;
+  --amber: #d98a0b;
+
+  --glass-from: rgba(255, 255, 255, 0.9);
+  --glass-to: rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --dot: rgba(15, 23, 42, 0.12);
+  --blob-opacity: 0.16;
+  --glow-violet: rgba(106, 90, 240, 0.22);
+  --glow-cyan: rgba(8, 145, 178, 0.2);
+  --scroll-thumb: #d5d9e4;
+}
+
+/* DARK (your original colors) */
+html.dark {
+  color-scheme: dark;
+  --bg: #06070b;
+  --surface: #0b0e16;
+  --surface-2: #10131e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --text: #f2f3f7;
+  --muted: #96a0b5;
+  --muted-2: #626c80;
+  --violet: #7c6cf6;
+  --cyan: #26d3ee;
+  --amber: #f2a93c;
+
+  --glass-from: rgba(255, 255, 255, 0.045);
+  --glass-to: rgba(255, 255, 255, 0.015);
+  --glass-shadow: none;
+  --nav-bg: rgba(6, 7, 11, 0.75);
+  --dot: rgba(255, 255, 255, 0.09);
+  --blob-opacity: 0.35;
+  --glow-violet: rgba(124, 108, 246, 0.45);
+  --glow-cyan: rgba(38, 211, 238, 0.4);
+  --scroll-thumb: #10131e;
 }
 
 * {
-  border-color: var(--color-line);
+  border-color: var(--line);
 }
 
 html {
   scroll-behavior: smooth;
-  background: var(--color-bg);
+  background: var(--bg);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
+/* No background on body so the fixed -z-10 ambient layer stays visible */
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
+  color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 ::selection {
-  background: var(--color-violet);
+  background: var(--violet);
   color: white;
 }
 
@@ -46,20 +106,20 @@ body {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-surface-2);
+  background: var(--scroll-thumb);
   border-radius: 999px;
-  border: 2px solid var(--color-bg);
+  border: 2px solid var(--bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-line-strong);
+  background: var(--line-strong);
 }
 
 /* Visible keyboard focus, always */
 :focus-visible {
-  outline: 2px solid var(--color-cyan);
+  outline: 2px solid var(--cyan);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -75,33 +135,40 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Dot-grid backdrop, evokes a neural / node lattice rather than a plain grid */
+/* Dot-grid backdrop */
 .bg-dot-grid {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
 /* Glass panel */
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, var(--glass-from), var(--glass-to));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-shadow);
 }
-.glasss{
-  background:rgba(255, 255, 255, 1);
+
+/* Nav / mobile menu background (replaces the old solid-white .glasss) */
+.glass-nav {
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
 }
+
 .glass-hover {
   transition: border-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
 }
 .glass-hover:hover {
-  border-color: var(--color-line-strong);
+  border-color: var(--line-strong);
   transform: translateY(-4px);
 }
 
 /* Gradient text */
 .text-signal {
-  background: linear-gradient(100deg, var(--color-violet) 10%, var(--color-cyan) 90%);
+  background: linear-gradient(100deg, var(--violet) 10%, var(--cyan) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -112,16 +179,16 @@ body {
   position: relative;
   border: 1px solid transparent;
   background:
-    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
     linear-gradient(135deg, rgba(124, 108, 246, 0.55), rgba(38, 211, 238, 0.35), rgba(124, 108, 246, 0)) border-box;
 }
 
 /* Soft glow, used sparingly behind key elements */
 .glow-violet {
-  box-shadow: 0 0 80px -20px rgba(124, 108, 246, 0.45);
+  box-shadow: 0 0 80px -20px var(--glow-violet);
 }
 .glow-cyan {
-  box-shadow: 0 0 80px -20px rgba(38, 211, 238, 0.4);
+  box-shadow: 0 0 80px -20px var(--glow-cyan);
 }
 
 /* Ambient blobs */
@@ -129,7 +196,7 @@ body {
   position: absolute;
   border-radius: 999px;
   filter: blur(90px);
-  opacity: 0.35;
+  opacity: var(--blob-opacity);
   pointer-events: none;
 }
 
