@@ -762,8 +762,8 @@ const PROJECTS = [
   {
     name: "Veyra AI",
     tagline: "AI Startup Team Platform",
-    description: "A workspace where founders describe an idea and manage departments, tasks and approvals, designed for AI teams to help plan, build and launch it.",
-    tech: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
+    description: "A workspace for founders to manage startups, tasks and approvals, being built so AI departments can plan, build and launch a business under the founder's control.",
+    tech: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
     code: "https://github.com/abdulmalik-codeWithFaith/Veyra-AI",
     live: "https://veyra-ai-seven.vercel.app"
   },
