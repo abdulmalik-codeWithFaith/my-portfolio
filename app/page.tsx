@@ -644,9 +644,9 @@ const EXPERIENCE = [
     ],
   },
   {
-    role: "Fullstack Developer",
+    role: "Senior Fullstack Developer",
     org: "EventFlow",
-    points: ["Built the company's complete fullstack website for an event solutions business offering event websites, branding, content creation, and digital services."],
+    points: ["Built and maintain the company's complete fullstack website, showcasing its event websites, branding, content creation and digital services.", "Developed four digital products for the company.", "Guide and mentor junior developers."],
   },
   {
     role: "Frontend Instructor",
@@ -854,7 +854,7 @@ function Projects() {
    ACHIEVEMENTS
    ============================================================== */
 const ACHIEVEMENTS = [
-  { Icon: Trophy, label: "Won 4+ Hackathons" },
+  { Icon: Trophy, label: "Won 5+ Hackathons" },
   { Icon: Rocket, label: "Shipped Multiple AI Products" },
   { Icon: GraduationCap, label: "Mentored 20+ Developers" },
   { Icon: Building2, label: "Worked Across Multiple Companies" },
