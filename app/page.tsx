@@ -752,20 +752,20 @@ const PROJECTS = [
     live: "https://postora-alpha.vercel.app"
   },
   {
-    name: "ReachFast",
-    tagline: "AI Prospect Research Platform",
-    description: "Researches people and companies from publicly available sources, then generates personalized outreach insights to help users connect with prospects faster and more effectively.",
-    tech: ["Next.js", "Node.js", "MongoDB", "Gemini"],
-    code: "https://github.com/abdulmalik-codeWithFaith/ReachFast",
-    live: "https://reach-fast.vercel.app"
+    name: "ReClip AI",
+    tagline: "AI Video Recreation Platform",
+    description: "Analyses the editing in a reference video, then teaches users to recreate it in CapCut or rebuilds the style with their own photos and clips.",
+    tech: ["Next.js", "FastAPI", "Firebase", "Gemini"],
+    code: "https://github.com/abdulmalik-codeWithFaith/ReClip",
+    live: "https://re-clip-ai.vercel.app"
   },
   {
-    name: "LearnForge AI",
-    tagline: "AI Learning Platform",
-    description: "An interactive learning platform that combines structured courses, coding challenges, and AI-powered assistance to help learners build practical software development skills.",
-    tech: ["Next.js", "Prisma", "PostgreSQL", "OpenAI"],
-    code: "https://github.com/abdulmalik-codeWithFaith/LearnForge-AI",
-    live: "https://learn-forge-ai-woad.vercel.app"
+    name: "Veyra AI",
+    tagline: "AI Startup Team Platform",
+    description: "A workspace where founders describe an idea and manage departments, tasks and approvals, designed for AI teams to help plan, build and launch it.",
+    tech: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
+    code: "https://github.com/abdulmalik-codeWithFaith/Veyra-AI",
+    live: "https://veyra-ai-seven.vercel.app"
   },
   {
     name: "EventFlow",
